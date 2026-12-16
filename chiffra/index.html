@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chiffra">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F2FC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15121E" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html,body{margin:0}</style>
+<title>Chiffra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap">
+<style>
+/* Layout : une colonne fluide façon iOS, grandes cartes en verre dépoli sur un fond lavande et pêche, barre d'onglets flottante en bas */
+:root{
+  --bg:#F5F2FC; --blob1:#E3D9FF; --blob2:#FFE2D3; --blob3:#D7F3E6;
+  --glass:rgba(255,255,255,.66); --solid:#FFFFFF; --sunk:#F1ECFB;
+  --ink:#2A2340; --muted:#7D7594; --line:rgba(42,35,64,.08);
+  --accent:#7B65DA; --accent-2:#F29A78; --on-accent:#FFFFFF; --accent-soft:#ECE6FF;
+  --ok:#2C9C70; --ok-soft:#DDF5EA; --ko:#D45A6C; --ko-soft:#FDE4E7; --warn:#C47A2C; --warn-soft:#FFF0DD;
+  --shadow:0 1px 2px rgba(60,40,120,.05),0 10px 30px -8px rgba(90,70,170,.18);
+  --chip-ink:#3A3152;
+  --c-pct:#E4DBFF; --c-prop:#FFE0D1; --c-frac:#D6F2E5; --c-vit:#D5E9FB; --c-equ:#FFD9E0; --c-suite:#FBEFC2; --c-moy:#EBDDF7; --c-calc:#D9F1F2;
+  --f-ui:ui-rounded,"SF Pro Rounded","Nunito",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.56,.64,1);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15121E; --blob1:#2E2550; --blob2:#3B2622; --blob3:#173329;
+  --glass:rgba(36,31,52,.62); --solid:#231E33; --sunk:#1C1829;
+  --ink:#F2EEFB; --muted:#A79FBE; --line:rgba(255,255,255,.08);
+  --accent:#B3A2FF; --accent-2:#FFB295; --on-accent:#1A1527; --accent-soft:#2F2850;
+  --ok:#6DD9A8; --ok-soft:#173A2D; --ko:#FF8D9C; --ko-soft:#43212A; --warn:#F2B66E; --warn-soft:#3B2C18;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -10px rgba(0,0,0,.55); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15121E; --blob1:#2E2550; --blob2:#3B2622; --blob3:#173329;
+  --glass:rgba(36,31,52,.62); --solid:#231E33; --sunk:#1C1829;
+  --ink:#F2EEFB; --muted:#A79FBE; --line:rgba(255,255,255,.08);
+  --accent:#B3A2FF; --accent-2:#FFB295; --on-accent:#1A1527; --accent-soft:#2F2850;
+  --ok:#6DD9A8; --ok-soft:#173A2D; --ko:#FF8D9C; --ko-soft:#43212A; --warn:#F2B66E; --warn-soft:#3B2C18;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -10px rgba(0,0,0,.55); color-scheme:dark}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--f-ui); font-size:16px; line-height:1.5; font-weight:500;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 calc(110px + env(safe-area-inset-bottom,0px));
+  -webkit-font-smoothing:antialiased;
+}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--bg)}
+.bg i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.9;animation:drift 22s var(--ease) infinite alternate}
+.bg i:nth-child(1){width:60vmax;height:60vmax;left:-20vmax;top:-22vmax;background:var(--blob1)}
+.bg i:nth-child(2){width:50vmax;height:50vmax;right:-22vmax;top:18vh;background:var(--blob2);animation-duration:28s}
+.bg i:nth-child(3){width:46vmax;height:46vmax;left:-10vmax;bottom:-26vmax;background:var(--blob3);animation-duration:34s}
+@keyframes drift{to{transform:translate(4vmax,3vmax) scale(1.08)}}
+
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{padding-top:max(26px,env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:2px}
+.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.brand>div{display:flex;flex-direction:column;min-width:0}
+.logo{width:46px;height:46px;flex:none;border-radius:14px;box-shadow:0 8px 20px -8px rgba(123,101,218,.6);animation:logo 6s var(--ease) infinite}
+@keyframes logo{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg) scale(1.03)}}
+.bname{font-size:1.35rem;font-weight:900;letter-spacing:-.02em;line-height:1.1;background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header h1{margin:0;font-size:2.2rem;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:14px}
+.num{font-variant-numeric:tabular-nums}
+
+/* barre d'onglets */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;
+  padding:0 max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+.tabbar nav{pointer-events:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;max-width:420px;padding:6px;border-radius:28px;
+  background:var(--glass);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);box-shadow:var(--shadow);border:1px solid var(--line)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;border-radius:22px;padding:8px 4px 6px;font-size:.7rem;font-weight:700;color:var(--muted);cursor:pointer;transition:background .3s var(--ease),color .3s var(--ease)}
+.tab svg{width:24px;height:24px;transition:transform .35s var(--spring)}
+.tab[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+.tab[aria-current="page"] svg{transform:translateY(-1px) scale(1.06)}
+
+/* cartes */
+.card{background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:var(--shadow)}
+.stage{display:flex;flex-direction:column;gap:16px}
+.enter{animation:enter .5s var(--ease) both}
+@keyframes enter{from{opacity:0;transform:translateY(14px) scale(.985)}}
+.note{margin:0;color:var(--muted);font-size:.92rem;padding:0 6px}
+h2,h3{margin:0;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:1.15rem;padding:6px 6px 0}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:999px;padding:15px 24px;font-weight:800;font-size:1rem;cursor:pointer;
+  color:var(--on-accent);background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--accent-2)));
+  box-shadow:0 8px 22px -8px color-mix(in srgb,var(--accent) 70%,transparent);transition:transform .25s var(--spring),box-shadow .25s var(--ease)}
+.btn:hover{transform:translateY(-1px)} .btn:active{transform:scale(.97)}
+.btn.block{width:100%}
+.btn.soft{background:var(--accent-soft);color:var(--accent);box-shadow:none}
+.btn .k{font-size:.7rem;opacity:.7;font-weight:700;border:1.5px solid currentColor;border-radius:8px;padding:1px 6px}
+@media (hover:none){.btn .k{display:none}}
+.link{background:none;border:0;color:var(--muted);font-weight:700;cursor:pointer;padding:8px 6px;align-self:center;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.link:hover{color:var(--accent)}
+
+/* échauffement */
+.warm{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .sec{font-size:2.4rem;font-weight:900;line-height:1}
+.ring .lab{font-size:.75rem;color:var(--muted);font-weight:700}
+.expr{font-size:clamp(2.3rem,10vw,3.2rem);font-weight:900;letter-spacing:-.01em;line-height:1.1;min-height:1.2em;transition:color .2s}
+.expr.reveal{color:var(--ko)} .expr.hit{color:var(--ok);animation:pop .35s var(--spring)}
+@keyframes pop{50%{transform:scale(1.08)}}
+.win{width:100%;max-width:320px;font:inherit;font-size:1.7rem;font-weight:800;text-align:center;padding:14px;border-radius:22px;border:2px solid transparent;background:var(--sunk);color:var(--ink);transition:border-color .25s,box-shadow .25s}
+.win:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 6px var(--accent-soft)}
+.win::placeholder{color:var(--muted);font-weight:600;font-size:1.1rem}
+.stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.stat{background:var(--sunk);border-radius:999px;padding:7px 14px;font-size:.88rem;color:var(--muted);font-weight:700}
+.stat b{color:var(--ink);font-weight:900}
+
+/* QCM */
+.top{display:flex;align-items:center;gap:12px}
+.progress{flex:1;display:flex;gap:4px;min-width:0}
+.progress i{flex:1;height:7px;border-radius:99px;background:var(--line);transition:background .4s var(--ease)}
+.progress i.cur{background:var(--accent)} .progress i.ok{background:var(--ok)} .progress i.ko{background:var(--ko)}
+.timer{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:.95rem;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:6px 12px;transition:color .3s}
+.timer.slow{color:var(--warn)}
+.timer svg{width:16px;height:16px}
+.q{display:flex;flex-direction:column;gap:18px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{font-size:.75rem;font-weight:800;border-radius:999px;padding:5px 11px;color:var(--chip-ink);background:var(--c-pct)}
+.t-prop{background:var(--c-prop)} .t-frac{background:var(--c-frac)} .t-vit{background:var(--c-vit)} .t-equ{background:var(--c-equ)} .t-suite{background:var(--c-suite)} .t-moy{background:var(--c-moy)} .t-calc{background:var(--c-calc)}
+.tag.rev{background:linear-gradient(135deg,#FFD7C4,#E6DCFF)}
+.qcount{margin-left:auto;font-size:.8rem;font-weight:700;color:var(--muted)}
+.qtext{font-size:1.2rem;line-height:1.45;margin:0;font-weight:700;text-wrap:pretty}
+.qtext b{color:var(--accent);font-weight:900}
+.fx{display:block;font-size:1.7rem;font-weight:900;margin-top:10px;font-variant-numeric:tabular-nums}
+.seq{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.seq span{background:var(--sunk);border-radius:14px;padding:6px 12px;font-size:1.25rem;font-weight:900;font-variant-numeric:tabular-nums}
+.seq span:last-child{background:var(--accent-soft);color:var(--accent)}
+.choices{display:grid;gap:10px}
+.choice{display:flex;align-items:center;gap:14px;text-align:left;background:var(--solid);border:2px solid transparent;border-radius:20px;padding:13px 14px;cursor:pointer;
+  font-size:1.12rem;font-weight:800;font-variant-numeric:tabular-nums;box-shadow:0 1px 2px rgba(60,40,120,.06);transition:transform .25s var(--spring),border-color .25s,background .3s,opacity .3s}
+.choice:hover:not(:disabled){border-color:var(--accent-soft);transform:translateY(-1px)}
+.choice:active:not(:disabled){transform:scale(.98)}
+.choice .l{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--sunk);font-size:.85rem;color:var(--muted);transition:background .3s,color .3s}
+.choice:disabled{cursor:default}
+.choice.right{background:var(--ok-soft);border-color:var(--ok)} .choice.right .l{background:var(--ok);color:var(--solid)}
+.choice.wrong{background:var(--ko-soft);border-color:var(--ko)} .choice.wrong .l{background:var(--ko);color:var(--solid)}
+.choice.dim{opacity:.45}
+.choice.pop{animation:pop .45s var(--spring)} .choice.shake{animation:shake .4s var(--ease)}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.fb{display:flex;flex-direction:column;gap:12px;animation:enter .45s var(--ease) both}
+.verdict{margin:0;display:flex;align-items:center;gap:10px;font-size:1.3rem;font-weight:900}
+.verdict .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--solid)}
+.verdict .ic svg{width:18px;height:18px}
+.fb.ok .verdict{color:var(--ok)} .fb.ok .ic{background:var(--ok)}
+.fb.ko .verdict{color:var(--ko)} .fb.ko .ic{background:var(--ko)}
+.fb.slow .verdict{color:var(--warn)} .fb.slow .ic{background:var(--warn)}
+.verdict small{font-size:.85rem;font-weight:700;color:var(--muted);margin-left:auto}
+.fb p{margin:0}
+.method{background:var(--accent-soft);border-radius:20px;padding:14px 16px;line-height:1.55;font-weight:600}
+.method b{color:var(--accent);font-weight:900}
+.lbl{display:block;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+
+/* bilan */
+.bilan{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.bilan p{margin:0}
+.score{position:relative;width:170px;height:170px}
+.score svg{width:100%;height:100%;transform:rotate(-90deg)}
+.score .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score .v{font-size:2.8rem;font-weight:900;line-height:1}
+.score .s{font-size:.8rem;color:var(--muted);font-weight:700}
+.arc{transition:stroke-dashoffset 1.2s var(--ease)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;width:100%;margin:0}
+.tiles div{background:var(--sunk);border-radius:20px;padding:12px 14px;text-align:left;min-width:0}
+.tiles dt{font-size:.74rem;font-weight:700;color:var(--muted)}
+.tiles dd{margin:2px 0 0;font-size:1.3rem;font-weight:900;font-variant-numeric:tabular-nums}
+.actions{display:flex;flex-direction:column;gap:10px;width:100%}
+.errlist{display:flex;flex-direction:column;gap:12px;list-style:none;margin:0;padding:0}
+.err{display:flex;flex-direction:column;gap:12px}
+.err .qtext{font-size:1.02rem}
+.err .fx{font-size:1.25rem} .err .seq span{font-size:1rem}
+.ans{display:flex;flex-direction:column;gap:6px;font-size:.92rem;font-weight:700}
+.ans span{display:flex;gap:8px;align-items:center}
+.ans i{width:10px;height:10px;border-radius:50%;flex:none}
+.bad i{background:var(--ko)} .good i{background:var(--ok)}
+.empty{text-align:center;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:8px;padding:30px 22px}
+.empty .art{width:64px;height:64px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blob1),var(--blob2));color:var(--accent)}
+.empty .art svg{width:30px;height:30px}
+.empty b{color:var(--ink);font-size:1.05rem}
+
+/* progrès */
+.themes{display:flex;flex-direction:column;gap:16px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.trow .name{font-weight:800;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.trow .val{font-size:.85rem;color:var(--muted);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.trow .track{grid-column:1/-1;height:10px;background:var(--sunk);border-radius:99px;overflow:hidden}
+.trow .track i{display:block;height:100%;border-radius:99px;transition:width 1s var(--ease)}
+.pill{font-size:.68rem;font-weight:800;border-radius:999px;padding:3px 9px}
+.pill.ko{background:var(--ko-soft);color:var(--ko)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.na{background:var(--sunk);color:var(--muted)}
+.pill.prio{background:linear-gradient(135deg,#FFD7C4,#E6DCFF);color:#3A3152}
+.spark{width:100%;height:auto;display:block;margin-top:6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font-size:.88rem;font-weight:800;border:0;background:var(--glass);border-radius:999px;padding:8px 14px;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);transition:background .25s,color .25s}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.confirm{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;color:var(--muted);font-weight:700;text-align:center}
+
+/* mémo */
+.memo{display:flex;flex-direction:column;gap:12px}
+.memo .card{display:flex;flex-direction:column;gap:12px}
+.memo h3{padding:0;display:flex;align-items:center;gap:10px}
+.memo h3 i{width:12px;height:12px;border-radius:50%;background:var(--c-pct)}
+.memo ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.memo li{line-height:1.5;padding-left:16px;position:relative;font-weight:600}
+.memo li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.5}
+.memo code{font-family:inherit;font-weight:900;background:var(--sunk);padding:1px 7px;border-radius:8px}
+.backup{display:flex;flex-direction:column;gap:12px}
+.bkin{width:100%;font:inherit;font-size:.85rem;font-weight:600;border:2px solid transparent;border-radius:16px;background:var(--sunk);color:var(--ink);padding:10px 12px;resize:vertical}
+.bkin:focus{outline:none;border-color:var(--accent)}
+.bkmsg:empty{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:420px){.card{padding:18px;border-radius:26px}.qtext{font-size:1.1rem}header h1{font-size:2rem}}
+@media (prefers-reduced-motion: reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8C76E6"/><stop offset=".55" stop-color="#B79AF0"/><stop offset="1" stop-color="#FFB394"/></linearGradient></defs>
+        <rect width="48" height="48" rx="14" fill="url(#lg)"/>
+        <path d="M33.5 15.5A12 12 0 1 0 35 30" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="35" cy="30" r="0" fill="#fff"/><circle cx="24" cy="24" r="3.4" fill="#fff"/>
+        <circle cx="36.5" cy="11.5" r="3" fill="#FFE6DA"/></svg>
+      <div><span class="bname">Chiffra</span><span class="eyebrow">Prépa Score IAE · raisonnement numérique</span></div>
+    </div>
+    <h1 id="title">Séance</h1>
+  </header>
+  <main id="view"></main>
+</div>
+<div class="tabbar">
+  <nav aria-label="Sections">
+    <button class="tab" data-v="seance" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg>Séance</button>
+    <button class="tab" data-v="progres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15l4-5 3 3 5-6"/></svg>Progrès</button>
+    <button class="tab" data-v="erreurs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/></svg>Erreurs</button>
+    <button class="tab" data-v="memo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Mémo</button>
+  </nav>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const round=(n,d=2)=>Math.round(n*10**d)/10**d;
+const nf=(n,d=2)=>round(n,d).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const eur=n=>nf(n)+' €';
+const eur2=n=>round(n,2).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const pct=n=>nf(n)+' %';
+const spct=n=>(n>0?'+':n<0?'−':'')+nf(Math.abs(n))+' %';
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const lcm=(a,b)=>a*b/gcd(a,b);
+const fr=(n,d)=>{const g=gcd(n,d)||1;n/=g;d/=g;if(d<0){n=-n;d=-d}return d===1?String(n):n+'/'+d};
+const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(h+' h'+(r?' '+String(r).padStart(2,'0'):'')):r+' min'};
+const decs=x=>(String(x).split('.')[1]||'').length;
+
+const TH={pct:'Pourcentages',prop:'Proportionnalité',frac:'Fractions',vit:'Vitesses et durées',equ:'Équations',suite:'Suites logiques',moy:'Moyennes',calc:'Calcul rapide'};
+
+/* ---------- fabrique de QCM ---------- */
+function mk(o){
+  const f=o.f||(x=>String(x));
+  const A=f(o.ans);const set=[A];
+  for(const x of o.d){
+    if(x==null)continue;
+    if(typeof x==='number'){if(!isFinite(x))continue;if(o.pos&&x<=0)continue}
+    const s=f(x);if(!set.includes(s)&&set.length<4)set.push(s);
+  }
+  let k=1;
+  while(set.length<4&&typeof o.ans==='number'&&k<30){
+    const step=Math.max(1,Math.round(Math.abs(o.ans)*0.1));
+    const v=o.ans+(k%2?1:-1)*Math.ceil(k/2)*step;k++;
+    if(o.pos&&v<=0)continue;
+    const s=f(v);if(!set.includes(s))set.push(s);
+  }
+  const choices=shuffle(set);
+  return {q:o.q,choices,correct:choices.indexOf(A),m:o.m};
+}
+
+function seqGen(kind){
+  let s=[],rule='';
+  if(kind==='ar'){const r=P([3,4,6,7,8,9,11,12,-3,-4,-6,-7]);const a=r>0?R(2,40):R(45,90);for(let i=0;i<6;i++)s.push(a+i*r);rule=r>0?`On ajoute ${r} à chaque fois.`:`On retire ${-r} à chaque fois.`}
+  else if(kind==='geo'){const r=P([2,3]);const a=R(1,r===3?4:7);for(let i=0;i<6;i++)s.push(a*r**i);rule=`Chaque terme est multiplié par ${r}.`}
+  else if(kind==='diff'){const a=R(1,15),d0=R(1,5);s=[a];for(let i=0;i<5;i++)s.push(s[i]+d0+i);rule=`Les écarts augmentent de 1 à chaque pas : +${d0}, +${d0+1}, +${d0+2}, +${d0+3}, puis +${d0+4}.`}
+  else if(kind==='alt'){const p=R(4,9),q=R(1,p-1),a=R(2,20);s=[a];for(let i=0;i<5;i++)s.push(s[i]+(i%2?-q:p));rule=`On alterne +${p} et −${q}. Regarde un terme sur deux.`}
+  else if(kind==='car'){const n=R(1,7),off=P([0,1,-1,2]);for(let i=0;i<6;i++)s.push((n+i)**2+off);rule=`Ce sont les carrés ${n}², ${n+1}², ${n+2}²${off?(off>0?`, plus ${off}`:`, moins ${-off}`):''}.`}
+  else if(kind==='fib'){const a=R(1,5),b=R(a,8);s=[a,b];for(let i=2;i<6;i++)s.push(s[i-1]+s[i-2]);rule='Chaque terme est la somme des deux précédents.'}
+  else {const a=R(1,5),m=P([2,3]),k=P([1,-1,2]);s=[a];for(let i=0;i<5;i++)s.push(s[i]*m+k);rule=`On multiplie par ${m} puis on ${k>0?'ajoute '+k:'retire '+(-k)}.`}
+  const ans=s[5],sh=s.slice(0,5),ld=sh[4]-sh[3];
+  return mk({q:`Quel nombre vient ensuite ?<span class="seq">${sh.map(x=>'<span>'+nf(x,0)+'</span>').join('')}<span>?</span></span>`,ans,d:[sh[4]+ld,ans+ld,ans+1,ans-1,ans+2],f:x=>nf(x,0),m:`${rule} Le suivant est donc <b>${nf(ans,0)}</b>.`});
+}
+
+const GEN=[
+/* Pourcentages */
+{id:'pct_of',t:'pct',f(){const p=P([5,10,12.5,15,20,25,30,40,60,75,120,150]);const y=R(3,25)*40;const a=y*p/100;
+ return mk({q:`Combien font <b>${nf(p)} %</b> de <b>${nf(y)}</b> ?`,ans:a,d:[y*p/10,a*2,y-a,a+y/10],f:nf,pos:true,
+ m:`${nf(p)} % de ${nf(y)} = ${nf(y)} × ${nf(p/100,3)} = <b>${nf(a)}</b>. Réflexe : 10 % de ${nf(y)} = ${nf(y/10)}, puis tu ajustes (× 2 pour 20 %, ÷ 2 pour 5 %).`})}},
+{id:'pct_succ',t:'pct',f(){const a=P([10,20,25,30,40,50]),b=P([10,20,25,30,40,50]);const s1=P([1,-1]),s2=P([1,-1]);
+ const c1=1+s1*a/100,c2=1+s2*b/100;const r=round((c1*c2-1)*100,2);
+ return mk({q:`${s1>0?'Une hausse':'Une baisse'} de <b>${a} %</b>, suivie ${s2>0?"d'une hausse":"d'une baisse"} de <b>${b} %</b>. Au total, le prix évolue de :`,ans:r,d:[s1*a+s2*b,-r,round(r+(r>=0?2:-2),2),s1*a*s2*b/100],f:spct,
+ m:`On multiplie les coefficients : ${nf(c1)} × ${nf(c2)} = ${nf(c1*c2,4)}, soit <b>${spct(r)}</b>. Les pourcentages successifs ne s'additionnent pas.`})}},
+{id:'pct_taux',t:'pct',f(){let V0,r,V1;do{V0=P([40,50,80,120,160,200,250,400,500]);r=P([-40,-25,-20,-15,-10,10,12.5,15,20,25,30,50,75]);V1=round(V0*(1+r/100),6)}while(!Number.isInteger(V1));
+ return mk({q:`Le chiffre d'affaires passe de <b>${nf(V0)} k€</b> à <b>${nf(V1)} k€</b>. Le taux d'évolution est :`,ans:r,d:[round((V1-V0)/V1*100,2),-r,V1-V0,r/2],f:spct,
+ m:`Taux = (arrivée − départ) ÷ départ = ${nf(V1-V0)} ÷ ${nf(V0)} = <b>${spct(r)}</b>. On divise toujours par la valeur de départ.`})}},
+{id:'pct_ttc',t:'pct',f(){const HT=R(4,60)*5,T=HT*6/5;
+ return mk({q:`Un article coûte <b>${eur(T)}</b> TTC, avec une TVA à 20 %. Son prix hors taxes est :`,ans:HT,d:[T*0.8,T-20,round(T/1.02,0),HT+5],f:eur,pos:true,
+ m:`TTC = HT × 1,2, donc HT = ${nf(T)} ÷ 1,2 = <b>${eur(HT)}</b>. Piège : enlever 20 % au TTC donne ${eur(T*0.8)}. C'est faux, car les 20 % portent sur le HT.`})}},
+{id:'pct_retour',t:'pct',f(){const b=P([10,20,25,40,50,60,75,80]);const a=round(b/(100-b)*100,2);
+ return mk({q:`Une action perd <b>${b} %</b>. Quelle hausse lui faut-il pour revenir à sa valeur de départ ?`,ans:a,d:[b,b*1.5,100-b,b+10],f:spct,pos:true,
+ m:`Après la baisse on est à × ${nf(1-b/100)}. Pour revenir : 1 ÷ ${nf(1-b/100)} ≈ ${nf(1/(1-b/100),3)}, soit <b>${spct(a)}</b>. Formule rapide : t ÷ (100 − t).`})}},
+{id:'pct_compo',t:'pct',f(){const C=P([1000,2000,2500,4000,5000,10000]),t=P([5,10,20]);const c=1+t/100;const a=round(C*c*c,2);
+ return mk({q:`Tu places <b>${eur(C)}</b> à <b>${t} %</b> par an, à intérêts composés. Capital au bout de 2 ans :`,ans:a,d:[C*(1+2*t/100),C*c,round(C*c**3,2),C+t*20],f:eur,pos:true,
+ m:`Chaque année on multiplie par ${nf(c)}. ${eur(C)} × ${nf(c)}² = ${eur(C)} × ${nf(c*c,4)} = <b>${eur(a)}</b>. Les intérêts de l'an 1 rapportent eux aussi en l'an 2.`})}},
+/* Proportionnalité */
+{id:'prop_dir',t:'prop',f(){const a=P([3,4,5,6,8]),u=P([1.5,2,2.5,3,3.5,4,6,7.5,12]);const b=a*u;let c;do{c=R(7,25)}while(c===a);const ans=c*u;
+ return mk({q:`<b>${a}</b> cahiers coûtent <b>${eur(b)}</b>. Combien coûtent <b>${c}</b> cahiers ?`,ans,d:[b+(c-a),ans+u,ans-u,round(b*c/(a+1),2)],f:eur,pos:true,
+ m:`Prix d'un cahier : ${eur(b)} ÷ ${a} = ${eur(u)}. Puis ${c} × ${eur(u)} = <b>${eur(ans)}</b>.`})}},
+{id:'prop_inv',t:'prop',f(){let n,j,m,T;do{n=P([2,3,4,5,6,8,10,12]);j=P([6,8,10,12,15,18,20,24,30]);T=n*j;const ds=[];for(let k=2;k<=24;k++)if(T%k===0&&k!==n)ds.push(k);m=ds.length?P(ds):0}while(!m);const ans=T/m;
+ return mk({q:`<b>${n}</b> ouvriers terminent un chantier en <b>${j} jours</b>. Combien de jours faut-il à <b>${m}</b> ouvriers au même rythme ?`,ans,d:[round(j*m/n,1),j+(n-m),j-(m-n),ans+2],f:x=>nf(x,1)+' j',pos:true,
+ m:`Plus d'ouvriers, moins de jours : la proportionnalité est inverse. Travail total = ${n} × ${j} = ${T} jours-ouvrier. ${T} ÷ ${m} = <b>${nf(ans,1)} jours</b>.`})}},
+{id:'prop_ech',t:'prop',f(){const s=P([10000,20000,25000,50000,100000,200000]),cm=P([1.5,2,2.5,3,4,5,6,8,12]);const km=round(cm*s/100000,3);
+ return mk({q:`Sur une carte au <b>1/${nf(s,0)}</b>, deux villes sont à <b>${nf(cm)} cm</b>. Distance réelle :`,ans:km,d:[km*10,km/10,km*100,km/100],f:x=>nf(x,3)+' km',
+ m:`1 cm sur la carte = ${nf(s,0)} cm en vrai = ${nf(s/100000,3)} km. Donc ${nf(cm)} × ${nf(s/100000,3)} = <b>${nf(km,3)} km</b>. Rappel : 1 km = 100 000 cm.`})}},
+{id:'prop_part',t:'prop',f(){const [a,b]=P([[2,3],[1,4],[3,5],[2,5],[3,7],[1,3],[4,5],[1,2]]);const S=(a+b)*P([20,25,30,40,50,60,100,120,150]);const big=S*b/(a+b),small=S*a/(a+b);
+ return mk({q:`Deux associés se partagent <b>${eur(S)}</b> de bénéfice, proportionnellement aux nombres <b>${a}</b> et <b>${b}</b>. Combien touche le second ?`,ans:big,d:[small,S/2,round(S*b/(a+b+1),2),S-b*10],f:eur,pos:true,
+ m:`On découpe en ${a} + ${b} = ${a+b} parts. Une part = ${eur(S)} ÷ ${a+b} = ${eur(S/(a+b))}. Le second a ${b} parts : <b>${eur(big)}</b>.`})}},
+/* Fractions */
+{id:'frac_add',t:'frac',f(){let a,b,c,d;do{b=P([2,3,4,5,6,8,10,12]);d=P([2,3,4,5,6,8,10,12]);a=R(1,b-1);c=R(1,d-1)}while(b===d||gcd(a,b)!==1||gcd(c,d)!==1);
+ const L=lcm(b,d),N=a*L/b+c*L/d;const ans=fr(N,L);
+ return mk({q:`Calcule :<span class="fx">${a}/${b} + ${c}/${d}</span>`,ans,d:[fr(a+c,b+d),fr(a*c,b*d),fr(N+1,L),fr(N,L+1)],
+ m:`Dénominateur commun : ${L}. ${a}/${b} = ${a*L/b}/${L} et ${c}/${d} = ${c*L/d}/${L}. Somme : ${N}/${L} = <b>${ans}</b>. On n'additionne jamais les dénominateurs.`})}},
+{id:'frac_reste',t:'frac',f(){const p=P([2,3,4,5]),q=P([2,3,4,5,6]);const ans=fr((p-1)*(q-1),p*q);
+ return mk({q:`Un étudiant dépense <b>1/${p}</b> de son budget en loyer, puis <b>1/${q}</b> de ce qui lui reste en courses. Quelle fraction du budget lui reste-t-il ?`,ans,d:[(p*q-p-q)>0?fr(p*q-p-q,p*q):null,fr(1,p*q),fr(p*q-1,p*q),fr(q-1,q),fr(p-1,p),fr(p+q-2,p*q+1)],
+ m:`Après le loyer il reste ${p-1}/${p}. Les courses prennent 1/${q} de ce reste, il en garde ${q-1}/${q}. Donc ${p-1}/${p} × ${q-1}/${q} = <b>${ans}</b>. « Du reste » veut dire qu'on multiplie.`})}},
+{id:'frac_pct',t:'frac',f(){let n,d;do{d=P([4,5,8,16,20,25,40]);n=R(1,d-1)}while(gcd(n,d)!==1);const a=n/d*100;
+ return mk({q:`La fraction <b>${n}/${d}</b> représente :`,ans:a,d:[a/10,a+100/d,a-100/d,round(d/n*10,1)],f:pct,pos:true,
+ m:`1/${d} = ${pct(100/d)}. Donc ${n}/${d} = ${n} × ${pct(100/d)} = <b>${pct(a)}</b>.`})}},
+{id:'frac_cmp',t:'frac',f(){const pool=[[2,3],[3,4],[5,7],[7,10],[4,5],[5,8],[3,5],[7,9],[5,6],[6,7],[8,11],[9,13],[11,15],[13,18]];
+ let pk;do{pk=shuffle(pool).slice(0,4)}while(new Set(pk.map(x=>round(x[0]/x[1],4))).size<4);
+ const best=pk.reduce((m,x)=>x[0]/x[1]>m[0]/m[1]?x:m);const S=x=>x[0]+'/'+x[1];
+ return mk({q:'Quelle est la plus grande de ces fractions ?',ans:S(best),d:pk.filter(x=>x!==best).map(S),
+ m:'En décimal : '+pk.slice().sort((x,y)=>y[0]/y[1]-x[0]/x[1]).map(x=>`${S(x)} ≈ ${nf(x[0]/x[1],3)}`).join(' ; ')+`. La plus grande est <b>${S(best)}</b>. Pour aller vite, compare les produits en croix deux à deux.`})}},
+/* Vitesses */
+{id:'vit_dist',t:'vit',f(){let v,t,d;do{v=P([36,48,60,72,80,90,120,150]);t=P([10,15,20,25,40,45,50,75,90]);d=v*t/60}while(!Number.isInteger(d*2));
+ return mk({q:`Un train roule à <b>${v} km/h</b> pendant <b>${hm(t)}</b>. Quelle distance parcourt-il ?`,ans:d,d:[v*t/100,d*1.5,d/2,d+v/6],f:x=>nf(x,1)+' km',pos:true,
+ m:`${hm(t)} = ${fr(t,60)} h. d = v × t = ${v} × ${fr(t,60)} = <b>${nf(d,1)} km</b>. Astuce : à ${v} km/h, on fait ${nf(v/60,2)} km par minute.`})}},
+{id:'vit_duree',t:'vit',f(){let v,t,d;do{v=P([45,60,75,80,90,100,120]);t=P([20,30,40,45,50,72,75,80,90,100,105,135]);d=v*t/60}while(!Number.isInteger(d));
+ const h=t/60,dec=Math.round((h%1)*100);const err=(dec>0&&dec<60)?Math.floor(h)*60+dec:null;
+ return mk({q:`Tu dois parcourir <b>${d} km</b> à <b>${v} km/h</b> de moyenne. Durée du trajet :`,ans:t,d:[err!==t?err:null,t+10,t-15,round(d/v*100)],f:hm,pos:true,
+ m:`t = d ÷ v = ${d} ÷ ${v} = ${nf(h,3)} h.`+(h%1?` Or ${nf(h%1,3)} h × 60 = ${nf((h%1)*60,0)} min.`:'')+` Durée : <b>${hm(t)}</b>.`+(err&&err!==t?` Piège : ${nf(h,2)} h ne veut pas dire ${hm(err)}.`:'')})}},
+{id:'vit_moy',t:'vit',f(){const [a,b]=P([[60,40],[30,60],[60,90],[40,60],[80,120],[20,30],[100,150],[15,30],[12,24]]);const L=lcm(a,b);const T=L/a+L/b;const v=2*L/T;
+ return mk({q:`${a>=40?'En voiture':'À vélo'}, tu fais l'aller à <b>${a} km/h</b> et le retour, même trajet, à <b>${b} km/h</b>. Ta vitesse moyenne sur l'aller-retour est :`,ans:v,d:[(a+b)/2,a+b,Math.max(a,b)-5,v+4],f:x=>nf(x,1)+' km/h',pos:true,
+ m:`Ce n'est pas la moyenne simple (${nf((a+b)/2)} km/h), car tu passes plus de temps à la vitesse lente. Prends un trajet de ${L} km. Aller : ${L/a} h. Retour : ${L/b} h. Tu fais ${2*L} km en ${nf(T)} h, soit <b>${nf(v,1)} km/h</b>. Formule : 2 × v1 × v2 ÷ (v1 + v2).`})}},
+{id:'vit_conv',t:'vit',f(){const x=P([5,10,15,20,25,30,40]);const a=x*3.6;
+ return mk({q:`Une vitesse de <b>${x} m/s</b> correspond à :`,ans:a,d:[x*6,round(x/3.6,1),x*60,x*36],f:v=>nf(v,1)+' km/h',
+ m:`1 h = 3 600 s et 1 km = 1 000 m, donc 1 m/s = 3,6 km/h. ${x} × 3,6 = <b>${nf(a,1)} km/h</b>.`})}},
+/* Équations */
+{id:'equ_lin',t:'equ',f(){let x,a,c,b,d;do{x=R(-5,12);a=R(3,8);c=R(1,a-1);b=R(-9,15);d=a*x+b-c*x}while(b===0||d===0);
+ const sg=n=>n<0?`− ${-n}`:`+ ${n}`;const cx=c===1?'x':c+'x';
+ return mk({q:`Résous :<span class="fx">${a}x ${sg(b)} = ${cx} ${sg(d)}</span>`,ans:x,d:[-x,round((d+b)/(a-c),2),round((d-b)/(a+c),2),x+1,x-1],f:n=>'x = '+nf(n),
+ m:`Les x à gauche, les nombres à droite : ${a}x − ${cx} = ${nf(d)} − (${nf(b)}), donc ${a-c}x = ${nf(d-b)}. D'où <b>x = ${nf(x)}</b>.`})}},
+{id:'equ_age',t:'equ',f(){const m=P([3,4,5]);const f=R(3,10);const k=f*(m-2);
+ return mk({q:`Un père a <b>${m} fois</b> l'âge de son fils. Dans <b>${k} ans</b>, il aura le double de l'âge de son fils. Quel âge a le fils aujourd'hui ?`,ans:f,d:[k,f+2,m*f,f+k],f:x=>x+' ans',pos:true,
+ m:`Fils = f, père = ${m}f. Dans ${k} ans : ${m}f + ${k} = 2(f + ${k}). Donc ${m}f − 2f = 2×${k} − ${k}, soit ${m-2}f = ${k} et <b>f = ${f} ans</b>. Vérifie toujours avec les données.`})}},
+{id:'equ_sys',t:'equ',f(){let c,k;do{c=R(12,24)/10;k=R(9,16)/10}while(c===k);const A=round(2*c+k,2),B=round(c+2*k,2),s=round(c+k,2);
+ return mk({q:`2 cafés et 1 croissant coûtent <b>${eur2(A)}</b>. 1 café et 2 croissants coûtent <b>${eur2(B)}</b>. Prix d'un café ?`,ans:c,d:[k,round(A/3,2),round((A+B)/6,2),round(A-B,2),round(c+0.1,2)],f:eur2,pos:true,
+ m:`Additionne les deux lignes : 3 cafés + 3 croissants = ${eur2(A+B)}, donc 1 café + 1 croissant = ${eur2(s)}. Retire ça de la 1re ligne : café = ${eur2(A)} − ${eur2(s)} = <b>${eur2(c)}</b>.`})}},
+/* Suites */
+{id:'suite_ar',t:'suite',f(){return seqGen('ar')}},
+{id:'suite_geo',t:'suite',f(){return seqGen('geo')}},
+{id:'suite_diff',t:'suite',f(){return seqGen('diff')}},
+{id:'suite_alt',t:'suite',f(){return seqGen('alt')}},
+{id:'suite_car',t:'suite',f(){return seqGen('car')}},
+{id:'suite_fib',t:'suite',f(){return seqGen('fib')}},
+{id:'suite_mix',t:'suite',f(){return seqGen('mix')}},
+/* Moyennes */
+{id:'moy_pond',t:'moy',f(){const mat=['Maths','Gestion','Anglais'];let n,c;do{n=[R(6,18),R(6,18),R(6,18)];c=[R(1,4),R(1,4),R(1,4)]}while(c[0]===c[1]&&c[1]===c[2]);
+ const sum=n[0]*c[0]+n[1]*c[1]+n[2]*c[2],sc=c[0]+c[1]+c[2];const a=round(sum/sc,2);const simple=round((n[0]+n[1]+n[2])/3,2);
+ return mk({q:`Tes notes : ${mat.map((m,i)=>`${m} <b>${n[i]}</b> (coef ${c[i]})`).join(', ')}. Ta moyenne est :`,ans:a,d:[simple,round(a+0.5,2),round(a-0.5,2),round(a+1,2)],f:x=>nf(x),
+ m:`Σ(note × coef) = ${n.map((x,i)=>x+'×'+c[i]).join(' + ')} = ${sum}. Σ coef = ${sc}. ${sum} ÷ ${sc} ≈ <b>${nf(a)}</b>. La moyenne simple (${nf(simple)}) ignore les coefficients.`})}},
+{id:'moy_manq',t:'moy',f(){let k,m,kn,sum,miss;do{k=P([4,5]);m=R(10,14);kn=Array.from({length:k-1},()=>R(7,17));sum=kn.reduce((a,b)=>a+b,0);miss=k*m-sum}while(miss<4||miss>20);
+ return mk({q:`Tu as eu <b>${kn.join(', ')}</b> à tes ${k-1} premiers partiels. Quelle note te faut-il au ${k}e pour avoir exactement <b>${m}</b> de moyenne ?`,ans:miss,d:[m,miss+2,miss-2,round(m+(m-sum/(k-1)),1)],f:x=>nf(x,1),pos:true,
+ m:`Il faut ${k} × ${m} = ${k*m} points au total. Tu en as ${sum}. Il manque <b>${miss}</b>.`})}},
+/* Calcul rapide */
+{id:'calc_99',t:'calc',f(){const n=R(12,89);const a=99*n;
+ return mk({q:`Calcule de tête :<span class="fx">99 × ${n}</span>`,ans:a,d:[100*n-99,a+n,a-10,a+100],f:x=>nf(x,0),
+ m:`99 × ${n} = 100 × ${n} − ${n} = ${nf(100*n,0)} − ${n} = <b>${nf(a,0)}</b>.`})}},
+{id:'calc_div',t:'calc',f(){const x=P([0.12,0.25,0.4,0.05,0.6,0.08,1.5]);const y=x===1.5?R(4,30)*2:R(2,9)*10;const D=round(x*y,4);const k=10**decs(x);
+ return mk({q:`Calcule de tête :<span class="fx">${nf(D,4)} ÷ ${nf(x)}</span>`,ans:y,d:[y/10,y*10,round(D*x,4),y/100],f:v=>nf(v,4),pos:true,
+ m:`Multiplie les deux nombres par ${k} pour enlever la virgule : ${nf(D*k,4)} ÷ ${nf(x*k)} = <b>${y}</b>.`})}},
+{id:'calc_dec',t:'calc',f(){const a=R(2,9),b=R(2,9);const da=1,db=P([1,2]);const A=a/10,B=b/10**db;const ans=round(A*B,4);
+ return mk({q:`Calcule de tête :<span class="fx">${nf(A,4)} × ${nf(B,4)}</span>`,ans,d:[ans*10,ans/10,round(A+B,4),ans*100],f:v=>nf(v,5),pos:true,
+ m:`${a} × ${b} = ${a*b}, puis on compte les décimales : ${da} + ${db} = ${da+db} chiffres après la virgule. Résultat : <b>${nf(ans,4)}</b>.`})}},
+{id:'calc_25',t:'calc',f(){const n=R(5,48)*4;const a=25*n;
+ return mk({q:`Calcule de tête :<span class="fx">25 × ${n}</span>`,ans:a,d:[a+25,a-100,a*2,a/2],f:x=>nf(x,0),
+ m:`× 25 = × 100 ÷ 4. ${n} ÷ 4 = ${n/4}, puis × 100 = <b>${nf(a,0)}</b>.`})}}
+];
+const GBY={};GEN.forEach(g=>GBY[g.id]=g);
+function gen(g){const q=g.f();q.id=g.id;q.theme=g.t;return q}
+
+/* ---------- échauffement ---------- */
+function warmQ(){const t=R(0,7);let e,a;
+  if(t===0){const x=R(12,29),y=R(3,9);e=`${x} × ${y}`;a=x*y}
+  else if(t===1){const p=P([5,10,15,20,25,50,75]);const y=R(2,20)*20;e=`${p} % de ${y}`;a=p*y/100}
+  else if(t===2){const b=R(3,9),q=R(6,25);e=`${b*q} ÷ ${b}`;a=q}
+  else if(t===3){const x=R(27,98),y=R(15,79);if(R(0,1)){e=`${x} + ${y}`;a=x+y}else{const M=Math.max(x,y),m=Math.min(x,y);e=`${M} − ${m}`;a=M-m}}
+  else if(t===4){const n=R(11,19);e=`${n}²`;a=n*n}
+  else if(t===5){const x=R(12,96)/10;const k=P(['× 10','÷ 10','× 0,5','× 100']);e=`${nf(x)} ${k}`;a={'× 10':x*10,'÷ 10':x/10,'× 0,5':x/2,'× 100':x*100}[k]}
+  else if(t===6){const [n,d]=P([[1,4],[3,4],[2,3],[1,3],[3,5],[1,8],[3,8]]);const y=d*R(3,15);e=`${n}/${d} de ${y}`;a=n*y/d}
+  else {const n=R(4,36)*4;e=`25 × ${n}`;a=25*n}
+  return {e,a:round(a,4)};
+}
+const WARM_S=90;
+
+/* ---------- stockage ---------- */
+const KEY='carnet-calcul-iae-v1';
+const blank=()=>({themes:{},gens:{},errors:[],sessions:[],warmBest:0,days:[]});
+let S=blank();
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(blank(),JSON.parse(raw))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+const toCode=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+function fromCode(c){const o=JSON.parse(decodeURIComponent(escape(atob(c.trim()))));if(!o||typeof o!=='object'||!o.themes)throw new Error('bad');return Object.assign(blank(),o)}
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>dkey(new Date());
+function streak(){const set=new Set(S.days);const d=new Date();if(!set.has(dkey(d)))d.setDate(d.getDate()-1);let k=0;while(set.has(dkey(d))){k++;d.setDate(d.getDate()-1)}return k}
+function acc(t){const s=S.themes[t];return s&&s.n>=3?s.ok/s.n:0.6}
+
+function record(q,i,ok,t){
+  const th=S.themes[q.theme]||(S.themes[q.theme]={n:0,ok:0,time:0});
+  th.n++;if(ok)th.ok++;th.time+=t;
+  const g=S.gens[q.id]||0;S.gens[q.id]=ok?Math.max(0,g-1):g+2;
+  if(!ok){S.errors.unshift({theme:q.theme,q:q.q,picked:i<0?'Je ne sais pas':q.choices[i],good:q.choices[q.correct],m:q.m,d:today()});S.errors=S.errors.slice(0,60)}
+  save();
+}
+
+function wpick(items,w){const tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;for(let i=0;i<items.length;i++){r-=w[i];if(r<=0)return items[i]}return items[items.length-1]}
+function buildList(){
+  const N=12,out=[],cnt={};
+  const weak=Object.entries(S.gens).filter(e=>e[1]>0&&GBY[e[0]]).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  for(const [id] of weak){const q=gen(GBY[id]);q.review=true;out.push(q);cnt[q.theme]=(cnt[q.theme]||0)+1}
+  const themes=Object.keys(TH);let guard=0;
+  while(out.length<N&&guard++<300){
+    const w=themes.map(t=>(cnt[t]||0)>=3?0:0.4+(1-acc(t))*2);
+    const t=wpick(themes,w);const g=P(GEN.filter(x=>x.t===t));
+    if(out.some(q=>q.id===g.id)&&guard<200)continue;
+    out.push(gen(g));cnt[t]=(cnt[t]||0)+1;
+  }
+  return shuffle(out);
+}
+
+/* ---------- vues ---------- */
+const app=$('#view');
+const TITLES={seance:'Séance',progres:'Progrès',erreurs:'Erreurs',memo:'Mémo'};
+const ICON={
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  cross:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15l4-5 3 3 5-6"/></svg>'
+};
+let view='seance',SS=null,errFilter='all',confirmReset=false;
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
+function go(v){view=v;confirmReset=false;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));render(true);window.scrollTo({top:0})}
+function render(anim){
+  $('#title').textContent=TITLES[view];
+  if(view==='seance')renderSession(anim);else if(view==='progres')renderProg();else if(view==='erreurs')renderErr();else renderMemo();
+}
+const gradDefs=id=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient></defs>`;
+
+function newSession(skipWarm){
+  SS={phase:skipWarm?'qcm':'warm',w:{q:warmQ(),ok:0,miss:0,start:0,lock:false},list:buildList(),i:0,res:[],qStart:Date.now(),ans:null,warm:null,errs:[]};
+  render(true);
+}
+function renderSession(anim){
+  if(!SS)return newSession(false);
+  if(SS.phase==='warm')return renderWarm();
+  if(SS.phase==='warmres')return renderWarmRes();
+  if(SS.phase==='qcm')return renderQ(true);
+  return renderDone();
+}
+
+const RING_C=2*Math.PI*64;
+function renderWarm(){
+  const w=SS.w;const left=WARM_S-(w.start?(Date.now()-w.start)/1000:0);
+  app.innerHTML=`<section class="stage enter">
+    <div class="card warm">
+      <span class="tag">Échauffement · calcul mental</span>
+      <div class="ring" aria-hidden="true">
+        <svg viewBox="0 0 150 150">${gradDefs('gw')}<circle cx="75" cy="75" r="64" fill="none" stroke="var(--line)" stroke-width="10"/>
+        <circle id="warc" cx="75" cy="75" r="64" fill="none" stroke="url(#gw)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${RING_C}" stroke-dashoffset="${RING_C*(1-left/WARM_S)}" style="transition:stroke-dashoffset .25s linear"/></svg>
+        <div class="in"><span class="sec num" id="wsec">${Math.ceil(left)}</span><span class="lab">secondes</span></div>
+      </div>
+      <div class="expr num" id="wexpr" aria-live="polite">${w.q.e}</div>
+      <label class="sr" for="win">Ta réponse</label>
+      <input id="win" class="win num" inputmode="decimal" autocomplete="off" enterkeyhint="go" placeholder="Ta réponse">
+      <div class="stats"><span class="stat">Justes <b id="wok">${w.ok}</b></span><span class="stat">Record <b>${S.warmBest}</b></span></div>
+      <button class="btn soft" id="wpass">Passer ce calcul</button>
+    </div>
+    <p class="note">Le chrono démarre à ta première touche. Une bonne réponse est validée toute seule.</p>
+    <button class="link" id="wjump">Aller directement aux questions</button>
+  </section>`;
+  const inp=$('#win');
+  try{inp.focus({preventScroll:true})}catch(e){}
+  inp.addEventListener('input',()=>{
+    if(w.lock)return;
+    if(!w.start&&inp.value.trim())w.start=Date.now();
+    const v=parseFloat(inp.value.replace(',','.').replace(/\s/g,''));
+    if(!isNaN(v)&&Math.abs(v-w.q.a)<1e-9){w.ok++;$('#wok').textContent=w.ok;flashNext('hit')}
+  });
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(inp.value.trim()&&!w.lock){if(!w.start)w.start=Date.now();w.miss++;flashNext('reveal')}}});
+  $('#wpass').addEventListener('click',()=>{if(w.lock)return;if(!w.start)w.start=Date.now();w.miss++;flashNext('reveal');inp.focus()});
+  $('#wjump').addEventListener('click',()=>{SS.warm=null;SS.phase='qcm';SS.qStart=Date.now();render(true)});
+}
+function flashNext(kind){
+  const w=SS.w,ex=$('#wexpr'),inp=$('#win');w.lock=true;
+  if(kind==='reveal'){ex.textContent=`${w.q.e} = ${nf(w.q.a,4)}`;ex.className='expr num reveal'}else{ex.className='expr num hit'}
+  setTimeout(()=>{if(!SS||SS.phase!=='warm'||!$('#wexpr'))return;w.q=warmQ();w.lock=false;ex.textContent=w.q.e;ex.className='expr num';inp.value='';inp.focus()},kind==='reveal'?1100:260);
+}
+function endWarm(){
+  const w=SS.w;SS.warm=w.ok;SS.newRecord=w.ok>S.warmBest&&w.ok>0;
+  if(SS.newRecord)S.warmBest=w.ok;save();
+  SS.phase='warmres';render(true);
+}
+function renderWarmRes(){
+  app.innerHTML=`<section class="stage enter">
+    <div class="card bilan">
+      <span class="tag ${SS.newRecord?'rev':''}">${SS.newRecord?'Nouveau record':'Échauffement terminé'}</span>
+      <p style="font-size:3.4rem;font-weight:900;line-height:1" class="num">${SS.warm}</p>
+      <p style="color:var(--muted);font-weight:700">calculs justes en 90 secondes${SS.w.miss?` · ${SS.w.miss} raté${SS.w.miss>1?'s':''}`:''}</p>
+      <div class="actions"><button class="btn block" id="goq">Passer aux 12 questions <span class="k">Entrée</span></button></div>
+    </div>
+    <p class="note">Vise moins d'une minute par question. Après chaque réponse, lis la méthode, même quand c'est juste.</p>
+  </section>`;
+  $('#goq').addEventListener('click',startQ);$('#goq').focus({preventScroll:true});
+}
+function startQ(){SS.phase='qcm';SS.i=0;SS.ans=null;SS.qStart=Date.now();render(true)}
+
+function renderQ(anim){
+  const q=SS.list[SS.i],r=SS.ans,last=SS.i===SS.list.length-1;
+  const cls=i=>!r?'':i===q.correct?('right'+(i===r.i?' pop':'')):i===r.i?'wrong shake':'dim';
+  let fb='';
+  if(r){
+    const slow=r.ok&&r.t>60;const k=r.ok?(slow?'slow':'ok'):'ko';
+    fb=`<div class="fb ${k}" aria-live="polite">
+      <p class="verdict"><span class="ic">${r.ok?ICON.check:ICON.cross}</span>${r.ok?(slow?'Juste, mais lent':'Juste'):(r.i<0?'Passée':'Pas tout à fait')}<small class="num">${r.t} s</small></p>
+      ${!r.ok?`<p style="font-weight:700">Bonne réponse : <b style="color:var(--ok)">${q.choices[q.correct]}</b></p>`:''}
+      ${slow?'<p style="color:var(--muted);font-weight:600">Au concours, tiens environ une minute par question. La méthode ci-dessous va plus vite.</p>':''}
+      <div class="method"><span class="lbl">Méthode</span>${q.m}</div>
+      <button class="btn block" id="qnext">${last?'Voir mon bilan':'Question suivante'} <span class="k">Entrée</span></button>
+    </div>`;
+  }
+  app.innerHTML=`<section class="stage">
+    <div class="top">
+      <div class="progress" aria-hidden="true">${SS.list.map((x,i)=>`<i class="${i<SS.res.length?(SS.res[i].ok?'ok':'ko'):i===SS.i?'cur':''}"></i>`).join('')}</div>
+      <span class="timer num" id="qclock">${ICON.clock}<span>${r?fmtClock(r.t):'0:00'}</span></span>
+    </div>
+    <article class="card q ${anim?'enter':''}">
+      <div class="tags"><span class="tag t-${q.theme}">${TH[q.theme]}</span>${q.review?'<span class="tag rev">À revoir</span>':''}<span class="qcount num">${SS.i+1} / ${SS.list.length}</span></div>
+      <p class="qtext">${q.q}</p>
+      <div class="choices">${q.choices.map((c,i)=>`<button class="choice ${cls(i)}" data-i="${i}" ${r?'disabled':''}><span class="l">${'ABCD'[i]}</span><span>${c}</span></button>`).join('')}</div>
+      ${r?fb:'<button class="link" id="qskip">Je ne sais pas, montre-moi la méthode</button>'}
+    </article>
+  </section>`;
+  app.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.i)));
+  if(r){$('#qnext').addEventListener('click',nextQ);$('#qnext').focus({preventScroll:true})}
+  else $('#qskip').addEventListener('click',()=>answer(-1));
+}
+function answer(i){
+  if(!SS||SS.ans)return;const q=SS.list[SS.i];
+  const t=Math.max(1,Math.round((Date.now()-SS.qStart)/1000));const ok=i===q.correct;
+  SS.ans={i,ok,t};SS.res.push({ok,t,theme:q.theme});
+  if(!ok)SS.errs.push({q:q.q,picked:i<0?'Je ne sais pas':q.choices[i],good:q.choices[q.correct],m:q.m,theme:q.theme});
+  record(q,i,ok,t);renderQ(false);
+  try{if(navigator.vibrate)navigator.vibrate(ok?12:[20,40,20])}catch(e){}
+}
+function nextQ(){
+  SS.i++;SS.ans=null;
+  if(SS.i>=SS.list.length){finish();return}
+  SS.qStart=Date.now();renderQ(true);window.scrollTo({top:0,behavior:'smooth'});
+}
+function finish(){
+  const ok=SS.res.filter(x=>x.ok).length,n=SS.res.length,avg=Math.round(SS.res.reduce((a,b)=>a+b.t,0)/n);
+  S.sessions.push({d:today(),ok,n,avg,warm:SS.warm});S.sessions=S.sessions.slice(-80);
+  if(!S.days.includes(today()))S.days.push(today());S.days=S.days.slice(-120);save();
+  SS.phase='done';SS.sum={ok,n,avg};render(true);window.scrollTo({top:0});
+}
+function errHTML(e){return `<li class="card err"><span class="tag t-${e.theme}" style="align-self:flex-start">${TH[e.theme]}</span><p class="qtext">${e.q}</p>
+  <div class="ans"><span class="bad"><i></i>Ta réponse : ${e.picked}</span><span class="good"><i></i>Bonne réponse : ${e.good}</span></div>
+  <div class="method"><span class="lbl">Méthode</span>${e.m}</div></li>`}
+function renderDone(){
+  const {ok,n,avg}=SS.sum;const p=ok/n;const C=2*Math.PI*72;
+  const msg=p>=0.84?(avg>45?'Très solide. Prochain objectif : passer sous 45 secondes par question.':'Très solide, et au bon rythme. Garde ce niveau chaque jour.'):p>=0.58?'Bonne base. Tes questions ratées reviendront dès la prochaine séance.':'C’est normal au début. Relis chaque méthode ci-dessous, c’est là que tu progresses.';
+  app.innerHTML=`<section class="stage enter">
+    <div class="card bilan">
+      <div class="score"><svg viewBox="0 0 170 170">${gradDefs('gs')}<circle cx="85" cy="85" r="72" fill="none" stroke="var(--line)" stroke-width="12"/>
+        <circle class="arc" id="sarc" cx="85" cy="85" r="72" fill="none" stroke="url(#gs)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+        <div class="in"><span class="v num">${ok}/${n}</span><span class="s">bonnes réponses</span></div></div>
+      <p style="font-weight:700;max-width:34ch">${msg}</p>
+      <dl class="tiles">
+        <div><dt>Temps moyen</dt><dd>${avg} s</dd></div>
+        <div><dt>Échauffement</dt><dd>${SS.warm==null?'sauté':SS.warm}</dd></div>
+        <div><dt>Jours d'affilée</dt><dd>${streak()}</dd></div>
+      </dl>
+      <div class="actions"><button class="btn block" id="again">Nouvelle séance</button><button class="btn soft block" id="toprog">Voir mes progrès</button></div>
+    </div>
+    ${SS.errs.length?`<h3>À relire avant de partir</h3><ul class="errlist">${SS.errs.map(errHTML).join('')}</ul>`:'<p class="note" style="text-align:center">Aucune erreur sur cette séance.</p>'}
+  </section>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=$('#sarc');if(a)a.style.strokeDashoffset=C*(1-p)}));
+  $('#again').addEventListener('click',()=>{SS=null;window.scrollTo({top:0});newSession(false)});
+  $('#toprog').addEventListener('click',()=>go('progres'));
+}
+
+/* ---------- progrès ---------- */
+function spark(){
+  const s=S.sessions.slice(-20);if(s.length<2)return '<p class="note" style="text-align:center">La courbe apparaît après ta deuxième séance.</p>';
+  const W=320,H=96,pl=44,pr=10,pt=10,pb=8,iw=W-pl-pr,ih=H-pt-pb;
+  const x=i=>pl+i*iw/(s.length-1),y=v=>pt+ih*(1-v);
+  const pts=s.map((o,i)=>[x(i),y(o.ok/o.n)]);
+  let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],cx=(x0+x1)/2;d+=` C${cx},${y0} ${cx},${y1} ${x1},${y1}`}
+  const area=d+` L${pts[pts.length-1][0]},${y(0)} L${pts[0][0]},${y(0)} Z`;const L=pts[pts.length-1];
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score des ${s.length} dernières séances">${gradDefs('gp')}
+    ${[0,.5,1].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${pl-8}" y="${y(v)+3.5}" text-anchor="end" font-size="10" font-weight="700" font-family="Nunito, system-ui, sans-serif" fill="var(--muted)">${v*100} %</text>`).join('')}
+    <path d="${area}" fill="var(--accent)" fill-opacity=".14"/>
+    <path d="${d}" fill="none" stroke="url(#gp)" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="${L[0]}" cy="${L[1]}" r="5" fill="var(--solid)" stroke="var(--accent)" stroke-width="3"/>
+  </svg>`;
+}
+function renderProg(){
+  const tot=Object.values(S.themes).reduce((a,t)=>({n:a.n+t.n,ok:a.ok+t.ok,time:a.time+t.time}),{n:0,ok:0,time:0});
+  const rows=Object.keys(TH).map(k=>{const t=S.themes[k];return {k,n:t?t.n:0,a:t&&t.n?t.ok/t.n:null,tm:t&&t.n?Math.round(t.time/t.n):null}})
+    .sort((a,b)=>(a.a==null?2:a.a)-(b.a==null?2:b.a));
+  const weakest=rows.find(r=>r.n>=3&&r.a!=null);
+  app.innerHTML=`<section class="stage enter">
+    ${S.sessions.length?'':`<div class="card empty"><span class="art">${ICON.chart}</span><b>Rien pour l'instant</b>Fais ta première séance de 10 minutes. Tes résultats par thème, ton rythme et tes points faibles s'afficheront ici.</div>`}
+    <div class="card">
+      <dl class="tiles">
+        <div><dt>Séances</dt><dd>${S.sessions.length}</dd></div>
+        <div><dt>Jours d'affilée</dt><dd>${streak()}</dd></div>
+        <div><dt>Réussite</dt><dd>${tot.n?Math.round(tot.ok/tot.n*100)+' %':'·'}</dd></div>
+        <div><dt>Temps moyen</dt><dd>${tot.n?Math.round(tot.time/tot.n)+' s':'·'}</dd></div>
+      </dl>
+      ${spark()}
+    </div>
+    <h3>Par thème</h3>
+    <div class="card themes">
+      ${rows.map(r=>{const pc=r.a==null?0:Math.round(r.a*100);const st=r.a==null||r.n<3?'na':r.a>=0.75?'ok':r.a>=0.5?'warn':'ko';
+        const lab=st==='na'?'À tester':st==='ok'?'Solide':st==='warn'?'Moyen':'Fragile';
+        return `<div class="trow"><span class="name">${TH[r.k]} <span class="pill ${st}">${lab}</span>${weakest&&weakest.k===r.k?'<span class="pill prio">Priorité</span>':''}</span>
+        <span class="val">${r.n?pc+' % · '+r.tm+' s':''}</span>
+        <span class="track"><i style="width:${pc}%;background:${st==='na'?'var(--line)':`var(--${st})`}"></i></span></div>`}).join('')}
+    </div>
+    <p class="note">Record d'échauffement : <b style="color:var(--ink)">${S.warmBest}</b>. Les séances reposent plus souvent tes thèmes fragiles, et les questions ratées reviennent jusqu'à ce que tu les réussisses. Tes données restent sur ce téléphone.</p>
+    <h3>Sauvegarde</h3>
+    <div class="card backup">
+      <p class="note" style="padding:0">Avant de changer de téléphone ou de supprimer l'appli, copie ton code de sauvegarde et colle-le dans tes notes. Pour tout récupérer, colle-le ici.</p>
+      <button class="btn soft block" id="bkcopy">Copier mon code de sauvegarde</button>
+      <label class="sr" for="bkin">Code de sauvegarde</label>
+      <textarea id="bkin" class="bkin" rows="3" placeholder="Colle ton code ici"></textarea>
+      <button class="btn soft block" id="bkload">Restaurer ma progression</button>
+      <p class="note bkmsg" id="bkmsg" style="padding:0" aria-live="polite"></p>
+    </div>
+    <div class="confirm">${confirmReset?`<span>Tout effacer ? Ça ne peut pas être annulé.</span><button class="btn soft" id="rsyes">Oui, effacer</button><button class="link" id="rsno">Annuler</button>`:`<button class="link" id="rsask">Réinitialiser mes données</button>`}</div>
+  </section>`;
+  const msg=t=>{$('#bkmsg').textContent=t};
+  $('#bkcopy').addEventListener('click',()=>{const c=toCode();const ta=$('#bkin');
+    const fb=()=>{ta.value=c;ta.focus();ta.select();msg('Code affiché ci-dessus. Sélectionne-le et copie-le.')};
+    try{navigator.clipboard.writeText(c).then(()=>msg('Code copié. Colle-le dans tes notes.'),fb)}catch(e){fb()}});
+  $('#bkload').addEventListener('click',()=>{try{S=fromCode($('#bkin').value);save();SS=null;renderProg();$('#bkmsg').textContent='Progression restaurée.'}catch(e){msg('Ce code ne marche pas. Vérifie que tu l\u2019as collé en entier.')}});
+  if(confirmReset){$('#rsyes').addEventListener('click',()=>{S=blank();save();confirmReset=false;SS=null;renderProg()});$('#rsno').addEventListener('click',()=>{confirmReset=false;renderProg()})}
+  else $('#rsask').addEventListener('click',()=>{confirmReset=true;renderProg()});
+}
+
+/* ---------- erreurs ---------- */
+function renderErr(){
+  const list=S.errors.filter(e=>errFilter==='all'||e.theme===errFilter);
+  const used=[...new Set(S.errors.map(e=>e.theme))];
+  app.innerHTML=`<section class="stage enter">
+    ${S.errors.length?`<div class="chips"><button class="chip" data-f="all" aria-pressed="${errFilter==='all'}">Toutes · ${S.errors.length}</button>${used.map(t=>`<button class="chip" data-f="${t}" aria-pressed="${errFilter===t}">${TH[t]}</button>`).join('')}</div>
+    <ul class="errlist">${list.map(errHTML).join('')}</ul>`
+    :`<div class="card empty"><span class="art">${ICON.book}</span><b>Ton carnet est vide</b>Chaque question ratée ou passée arrive ici avec sa correction. Relis-le la veille d'un examen blanc.</div>`}
+  </section>`;
+  app.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{errFilter=b.dataset.f;renderErr()}));
+}
+
+/* ---------- mémo ---------- */
+const MEMO=[
+ ['pct','Pourcentages',['Prendre t % : multiplier par <code>t/100</code>. 10 % = diviser par 10.','Hausse de t % : × <code>(1 + t/100)</code>. Baisse : × <code>(1 − t/100)</code>.','Évolutions successives : on multiplie les coefficients. +20 % puis −20 % = × 0,96, soit −4 %.','Taux d’évolution : <code>(arrivée − départ) ÷ départ</code>.','Valeur de départ : on divise par le coefficient. HT = TTC ÷ 1,2.','Après une baisse de t %, il faut <code>t ÷ (100 − t)</code> pour revenir. −20 % → +25 %. −50 % → +100 %.']],
+ ['prop','Proportionnalité',['Règle de trois : valeur pour 1, puis pour n.','Proportion inverse : le produit reste constant (ouvriers × jours).','Échelle 1/25 000 : 1 cm = 250 m. 1 km = 100 000 cm.','Partage selon a et b : une part = total ÷ (a + b).']],
+ ['frac','Fractions',['<code>a/b + c/d</code> : même dénominateur d’abord, jamais b + d.','« Une fraction du reste » : on multiplie les fractions restantes.','Repères : 1/8 = 12,5 %, 3/8 = 37,5 %, 1/3 ≈ 33,3 %, 2/3 ≈ 66,7 %, 1/6 ≈ 16,7 %.','Comparer a/b et c/d : compare a × d et c × b.']],
+ ['vit','Vitesses et durées',['<code>d = v × t</code>, <code>t = d ÷ v</code>, <code>v = d ÷ t</code>.','15 min = 0,25 h. 20 min = 1/3 h. 45 min = 0,75 h. 1,2 h = 1 h 12.','m/s vers km/h : × 3,6.','Moyenne aller-retour : <code>2 × v1 × v2 ÷ (v1 + v2)</code>, jamais la moyenne simple.']],
+ ['equ','Équations',['Regroupe les x d’un côté, les nombres de l’autre.','Système à deux inconnues : additionne ou soustrais les lignes.','Problèmes d’âge : l’écart d’âge ne change jamais.','Vérifie ta solution dans l’énoncé, ça prend 5 secondes.']],
+ ['suite','Suites logiques',['Calcule les écarts. Constants : suite arithmétique.','Écarts qui grandissent : regarde les écarts des écarts.','Rapport constant : suite géométrique (× 2, × 3).','Ça monte et descend : regarde un terme sur deux.','Carrés à connaître : 121, 144, 169, 196, 225, 256, 289, 324, 361.']],
+ ['moy','Moyennes',['Pondérée : <code>Σ(note × coef) ÷ Σ coef</code>.','Note manquante : total visé (n × moyenne) − total actuel.']],
+ ['calc','Calcul rapide',['× 25 = × 100 ÷ 4. × 5 = × 10 ÷ 2. × 99 = × 100 − n.','× 11 : 11 × 34 = 340 + 34 = 374.','÷ 0,25 = × 4. ÷ 0,5 = × 2. ÷ 0,2 = × 5.','0,3 × 0,2 = 0,06 : on compte les décimales.']],
+ ['pct','Stratégie QCM',['Estime l’ordre de grandeur avant de calculer : souvent, ça élimine deux réponses.','Bloqué au-delà d’une minute ? Passe et reviens à la fin.','Les mauvaises réponses proposées sont les erreurs classiques. Si tu trouves trop vite, vérifie le piège.']]
+];
+function renderMemo(){
+  app.innerHTML=`<section class="stage enter memo">${MEMO.map(([k,t,l])=>`<div class="card"><h3><i style="background:var(--c-${k})"></i>${t}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</section>`;
+}
+
+/* ---------- horloge et clavier ---------- */
+function fmtClock(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+setInterval(()=>{
+  if(view!=='seance'||!SS)return;
+  if(SS.phase==='warm'&&SS.w.start){
+    const left=WARM_S-(Date.now()-SS.w.start)/1000;
+    const c=$('#wsec'),a=$('#warc');if(c)c.textContent=Math.max(0,Math.ceil(left));if(a)a.style.strokeDashoffset=RING_C*(1-Math.max(0,left)/WARM_S);
+    if(left<=0)endWarm();
+  } else if(SS.phase==='qcm'&&!SS.ans){
+    const s=(Date.now()-SS.qStart)/1000;const c=$('#qclock');
+    if(c){c.lastElementChild.textContent=fmtClock(Math.floor(s));c.classList.toggle('slow',s>60)}
+  }
+},250);
+document.addEventListener('keydown',e=>{
+  if(view!=='seance'||!SS||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(SS.phase==='qcm'){
+    if(!SS.ans){const i='abcd'.indexOf(k)>=0?'abcd'.indexOf(k):'1234'.indexOf(k);if(i>=0&&i<SS.list[SS.i].choices.length){e.preventDefault();answer(i)}}
+    else if(e.key==='Enter'){e.preventDefault();nextQ()}
+  } else if(SS.phase==='warmres'&&e.key==='Enter'){e.preventDefault();startQ()}
+});
+
+render(true);
+})();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+</body>
+</html>
